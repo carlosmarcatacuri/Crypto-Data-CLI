@@ -15,6 +15,7 @@ cd Carlos-Marca-Exam
 
 ### 🔹 2. Instalación de Podman y Podman Compose
 > 💡 Solo es necesario si aún no tienes instalado Podman en tu sistema.
+>  Debes instalar Podman Desktop en caso de ejecutar el programa en Windows 
 
 ```bash
 pip install podman
@@ -46,12 +47,6 @@ Si todo está correcto deberías ver una salida similar a:
  public | coin_daily_data         | table | postgres
  public | coin_monthly_aggregates | table | postgres
 (2 rows)
-```
-
-Ahora construimos la imagen de la aplicación:
-
-```bash
-podman build -t crypto-app:py312 .
 ```
 
 ---
