@@ -1,0 +1,16 @@
+# No empaquetes entornos ni compilados
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# No subas secretos ni archivos locales
+.env
+*.log
+
+# Evita peso innecesario
+.git
+.gitignore
+
+# Si generas datos locales, evita meterlos en la imagen
+data/

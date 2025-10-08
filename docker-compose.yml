@@ -11,7 +11,6 @@ services:
       POSTGRES_DB: crypto_data
     ports:
       - "5432:5432"
-    # 👇 Usa volumen interno, no carpeta host
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./sql:/docker-entrypoint-initdb.d
@@ -43,4 +42,4 @@ networks:
     driver: bridge
 
 volumes:
-  pgdata: {}   # 👈 volumen nombrado administrado por Podman
+  pgdata: {}
