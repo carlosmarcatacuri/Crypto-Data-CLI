@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15.4
+    container_name: postgres-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: crypto_data
+    ports:
+      - "5432:5432"
+    # 👇 Usa volumen interno, no carpeta host
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d
+    networks:
+      - crypto-net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crypto-app
+    depends_on:
+      - db
+    volumes:
+      - ./data:/data
+    environment:
+      DB_HOST: db              
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: crypto_data
+    networks:
+      - crypto-net
+    stdin_open: true
+    tty: true
+
+networks:
+  crypto-net:
+    driver: bridge
+
+volumes:
+  pgdata: {}   # 👈 volumen nombrado administrado por Podman
