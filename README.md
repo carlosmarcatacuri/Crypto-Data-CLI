@@ -67,7 +67,7 @@ Ejecuta el build del servicio y realiza un chequeo de salud:
 
 ```bash
 podman-compose build app
-podman-compose run --rm app python src/main.py healthcheck
+podman-compose run --rm app healthcheck
 ```
 
 Si todo funciona correctamente deberías ver:
@@ -83,7 +83,7 @@ healthy
 Con la aplicación funcionando, puedes extraer, transformar y cargar datos desde la API de CoinGecko:
 
 ```bash
-podman-compose run --rm app python src/main.py fetch --coin bitcoin --date 2025-08-04 --store-db
+podman-compose run --rm app fetch --coin bitcoin --date 2025-08-04 --store-db
 podman-compose exec db psql -U postgres -d crypto_data -c "SELECT coin_id, date, price_usd FROM coin_daily_data ORDER BY id desc LIMIT 1;"
 podman-compose exec db psql -U postgres -d crypto_data -c "SELECT coin_id, year, month, max_price, min_price FROM coin_monthly_aggregates ORDER BY id desc LIMIT 1;"
 ```
