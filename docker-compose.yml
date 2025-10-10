@@ -1,6 +1,9 @@
 version: "3.9"
 
 services:
+  # --------------------------
+  # PostgreSQL Database
+  # --------------------------
   db:
     image: postgres:15.4
     container_name: postgres-db
@@ -17,6 +20,9 @@ services:
     networks:
       - crypto-net
 
+  # --------------------------
+  # Main Application (CLI manual)
+  # --------------------------
   app:
     build:
       context: .
@@ -27,16 +33,47 @@ services:
     volumes:
       - ./data:/data
     environment:
-      DB_HOST: db              
+      DB_HOST: db
       DB_PORT: 5432
       DB_USER: postgres
       DB_PASSWORD: postgres
       DB_NAME: crypto_data
+      TZ: Europe/Madrid
     networks:
       - crypto-net
     stdin_open: true
     tty: true
+    # Este servicio se usa para ejecutar comandos manuales, por ejemplo:
+    # podman-compose run --rm app python src/main.py fetch --coin bitcoin --date 2025-01-01 --store-db
 
+  # --------------------------
+  # Scheduler (cron diario 3AM)
+  # --------------------------
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crypto-scheduler
+    restart: unless-stopped
+    depends_on:
+      - db
+    volumes:
+      - ./data:/data
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: crypto_data
+      TZ: Europe/Madrid
+    networks:
+      - crypto-net
+    command: ["cron", "-f"]
+    # Este contenedor corre de forma continua ejecutando fetch_all.sh cada día a las 3:00am (según cron/crypto_cron)
+
+# --------------------------
+# Networks & Volumes
+# --------------------------
 networks:
   crypto-net:
     driver: bridge

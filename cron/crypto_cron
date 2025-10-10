@@ -1,0 +1,5 @@
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+TZ=Europe/Madrid
+
+0 3 * * * root /usr/local/bin/fetch_all.sh >> /proc/1/fd/1 2>&1

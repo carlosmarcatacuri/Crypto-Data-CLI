@@ -1,25 +1,31 @@
-# Imagen base ligera con Python 3.12.9
 FROM python:3.12.9-slim
 
-# Configuración del entorno de trabajo
-WORKDIR /app
+# Evita prompts interactivos
+ARG DEBIAN_FRONTEND=noninteractive
 
-# Variables de entorno para comportamiento consistente
+# Variables de entorno
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PIP_NO_CACHE_DIR=1
+    TZ=Europe/Madrid
 
-# Instalación de dependencias del sistema
+WORKDIR /app
+
+# Dependencias del sistema (cron + tzdata)
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends libpq-dev gcc && \
+    apt-get install -y --no-install-recommends libpq-dev gcc cron tzdata && \
+    ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone && \
     rm -rf /var/lib/apt/lists/*
 
+# Dependencias Python
 COPY requirements.txt .
-
-# Instalar dependencias Python
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copiar el resto del proyecto
+# Código + scripts
 COPY . .
 
-ENTRYPOINT ["python", "src/main.py"]
+# Script y cron
+RUN install -m 0755 scripts/fetch_all.sh /usr/local/bin/fetch_all.sh && \
+    install -m 0644 cron/crypto_cron /etc/cron.d/crypto_cron
+
+# Ejecuta cron en foreground (para mantener vivo el contenedor)
+CMD ["cron", "-f"]
