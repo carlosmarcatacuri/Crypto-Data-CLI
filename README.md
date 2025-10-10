@@ -1,8 +1,49 @@
-## Aplicación CLI
 
-La siguiente aplicación está lista y desarrollada para cargar información de la API gratuita CoinGecko de 3 criptomonedas principales: bitcoin, ethereum y cardano.
-Cada día a las 3AM Madrid/Europa se actualizarán las tablas correspondientes a estas criptomonedas.
-El proceso también se puede ejecutar manualmente para el día y criptomoneda de tu preferencia, siempre y cuando la API gratuita lo permita ya que tiene limitado un rango de fechas disponible.
+# Crypto Data CLI
+
+**Crypto Data CLI** es una aplicación para descargar y almacenar el histórico de precios de las principales criptomonedas (Bitcoin, Ethereum, Cardano) usando la API gratuita de CoinGecko. Los datos se guardan en archivos JSON y en una base de datos PostgreSQL, con agregados mensuales automáticos.
+
+---
+
+## 🚀 Características
+
+- Descarga diaria automática de precios vía cron (3AM Madrid/Europa).
+- Descarga manual para cualquier fecha y moneda soportada.
+- Almacenamiento en archivos JSON y PostgreSQL.
+- Agregados mensuales automáticos.
+- CLI flexible para consultas y operaciones.
+
+---
+
+## 📦 Prerrequisitos
+
+- [Podman](https://podman.io) y [Podman Compose](https://github.com/containers/podman-compose)
+- Python 3.12+ (si ejecutas scripts manualmente fuera del contenedor)
+- PostgreSQL (se instala vía contenedor)
+
+---
+
+## 🧱 Estructura del proyecto
+
+```
+├── src/                # Código fuente principal
+│   ├── main.py         # CLI principal
+│   ├── cli/            # Comandos CLI
+│   ├── services/       # Integraciones externas (API, DB)
+│   ├── transforms/     # Transformaciones de datos
+│   └── utils/          # Utilidades
+├── data/               # Archivos JSON descargados
+├── sql/                # Scripts de base de datos
+├── scripts/            # Scripts auxiliares
+├── cron/               # Configuración de cron
+├── Dockerfile          # Imagen principal
+├── docker-compose.yml  # Orquestación de servicios
+├── requirements.txt    # Dependencias Python
+```
+
+---
+
+## 1️⃣ Clonar el repositorio
 
 ## 🧱 Entorno de desarrollo
 
@@ -18,7 +59,8 @@ cd Carlos-Marca-Exam
 
 ---
 
-### 2. Instalación de Podman y Podman Compose
+
+## 2️⃣ Instalación de Podman y Podman Compose
 
 > 💡 Esta sección solo es necesaria si **no tienes Podman instalado** en tu sistema.  
 > Podman permite ejecutar contenedores sin necesidad de Docker.  
@@ -29,27 +71,28 @@ Una vez instalado, verifica que la instalación se haya realizado correctamente:
 
 ```bash
 podman --version
+podman ps
 # Ejemplo de salida:
 # podman version 5.4.1
 ```
 
 ```bash
 pip install podman-compose
+podman-compose version
+# podman-compose version 1.5.0
+# podman version 5.4.1
 ```
 
 ---
 
-### 3. Aplicación
 
-Primero construimos la imagen a partir del dockerfile
+## 3️⃣ Construcción y ejecución de la aplicación
+
+
+Construye la imagen y levanta los servicios:
 
 ```bash
 podman-compose build
-```
-
-Levantamos la aplicación en segundo plano y comprobamos que este corriendo
-
-```bash
 podman-compose up -d
 podman ps
 ```
@@ -58,20 +101,20 @@ Si todo está correcto deberías ver una salida similar a:
 
 ```
 CONTAINER ID  IMAGE                                         COMMAND     CREATED         STATUS         PORTS                   NAMES
-ffa46e5baefd  docker.io/library/postgres:15.4               postgres    21 seconds ago  Up 19 seconds  0.0.0.0:5432->5432/tcp  postgres-db
-00b7f9d46df8  localhost/carlos-marca-exam_app:latest        cron -f     20 seconds ago  Up 18 seconds                          crypto-app
-b1d876fce8c7  localhost/carlos-marca-exam_scheduler:latest  cron -f     20 seconds ago  Up 17 seconds                          crypto-scheduler
+ffa46e5baefd  docker.io/library/postgres:15.4               postgres    ...  Up ...  0.0.0.0:5432->5432/tcp  postgres-db
+00b7f9d46df8  localhost/carlos-marca-exam_app:latest        cron -f     ...  Up ...                          crypto-app
+b1d876fce8c7  localhost/carlos-marca-exam_scheduler:latest  cron -f     ...  Up ...                          crypto-scheduler
 ```
 
 ---
 
-En este punto la aplicación ya está en marcha y lista para ejecutarse según el horario previsto. Pero como no queremos esperar hasta las 3AM Madrid para comprobarlo, lanzamos el script manualmente para su comprobacón.
 
+La aplicación ya está en marcha y lista para ejecutarse según el horario previsto. Para comprobarlo manualmente, ejecuta:
 
 ```bash
 podman-compose exec app /usr/local/bin/fetch_all.sh
 ```
-Nos devolverá una salida similar
+Ejemplo de salida:
 
 ```
 [2025-10-10T09:38:19+02:00] Fetch bitcoin for 2025-10-10
@@ -99,7 +142,10 @@ Registro insertado y agregados actualizados para cardano (2025-10-10)
 
 En el log se observa que se llama a la API, se guarda el archivo JSON en la carpeta data/ y se actualizan las dos correspondientes.
 
-Además para lanzarlo con otros parámetros podemos usar
+
+### Ejecución manual de la CLI
+
+Puedes lanzar la descarga para cualquier moneda y fecha:
 
 ```bash
 podman-compose exec app python src/main.py fetch --coin bitcoin --date 2025-06-01 --store-db
@@ -107,9 +153,17 @@ podman-compose exec app python src/main.py fetch --coin ethereum --date 2025-06-
 podman-compose exec app python src/main.py fetch --coin cardano --date 2025-06-01 --store-db
 ```
 
+Consulta versión y estado:
+
+```bash
+podman-compose exec app python src/main.py version
+podman-compose exec app python src/main.py health
+```
+
 ---
 
-### 5. Consultas base de datos
+
+## 4️⃣ Consultas en la base de datos
 
 Podemos realizar consultas en nuestra base de datos para comprobar la información carga
 
@@ -120,10 +174,32 @@ podman-compose exec db psql -U postgres -d crypto_data -c "SELECT coin_id, year,
 
 ---
 
-### 🔹 6. Apagado y limpieza de contenedores
+
+## 5️⃣ Apagado y limpieza de contenedores
+
 
 Para detener todos los servicios y borrar los volúmenes:
 
 ```bash
 podman-compose down -v
 ```
+
+---
+
+## 🛠️ Solución de problemas
+
+- Si la API de CoinGecko falla, revisa el log del contenedor `crypto-app`.
+- Si la base de datos no inicia, verifica los puertos y volúmenes.
+- Para limpiar datos y reiniciar desde cero, elimina la carpeta `data/` y el volumen `pgdata`.
+
+---
+
+## 📑 Licencia
+
+Este proyecto se distribuye bajo la licencia MIT. Consulta el archivo LICENSE para más detalles.
+
+---
+
+## 🌍 English Summary
+
+This project downloads and stores daily price data for Bitcoin, Ethereum, and Cardano from the free CoinGecko API, saving results in JSON files and a PostgreSQL database. It runs automatically via cron (3AM Madrid/Europe) and can be triggered manually via CLI. See above for setup and usage instructions.
